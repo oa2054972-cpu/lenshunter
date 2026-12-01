@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: lenshunter
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERPAPI_KEY
+        sync: false

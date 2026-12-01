@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10172a"><title>LensHunter | Reverse Image Search</title>
+<style>
+:root{--bg:#0b1020;--panel:#141d32;--muted:#a9b5ca;--text:#f5f7fb;--accent:#7c6cff;--cyan:#42d6c5}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle at 85% 5%,#25265a 0,transparent 32%),linear-gradient(145deg,#0b1020,#101a2c);color:var(--text);min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:28px 18px 55px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:45px}.brand{font-size:21px;font-weight:800}.brand span{color:var(--cyan)}.tag{font-size:12px;color:var(--muted);border:1px solid #ffffff25;border-radius:25px;padding:9px 13px}
+.hero{text-align:center;margin:0 auto 28px;max-width:700px}.eyebrow{color:var(--cyan);font-size:13px}.hero h1{font-size:clamp(30px,5vw,46px);margin:12px 0}.hero p{color:var(--muted);line-height:1.9}
+.card{max-width:790px;margin:auto;background:#141d32;border:1px solid #ffffff18;border-radius:22px;padding:22px;box-shadow:0 25px 80px #0006}.drop{min-height:220px;border:2px dashed #65749a;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:#0d1528;cursor:pointer}.drop.over{border-color:var(--cyan)}.icon{font-size:42px}.drop h2{font-size:19px}.drop p{color:var(--muted);font-size:13px;line-height:1.8}.pick,button{background:var(--accent);color:white;border:0;border-radius:10px;padding:12px 19px;font-weight:bold;cursor:pointer}input{display:none}
+.preview{display:none;text-align:center;margin-top:18px}.preview img{max-width:100%;max-height:290px;border-radius:13px}.filename{font-size:12px;color:var(--muted);margin:9px}.search{margin-top:12px;min-width:190px}.search:disabled{opacity:.5;cursor:wait}.status{margin:15px 0 0;color:var(--cyan);font-size:13px;line-height:1.7}
+.results{max-width:1000px;margin:30px auto 0}.results h2{font-size:20px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.item{display:block;background:#17233a;border:1px solid #ffffff17;border-radius:14px;overflow:hidden;color:white;text-decoration:none}.item img{width:100%;height:160px;object-fit:contain;background:#0a1020}.item .info{padding:12px}.item b{display:block;font-size:13px;line-height:1.6}.item small{color:var(--muted);display:block;margin-top:7px;overflow-wrap:anywhere}.empty{color:var(--muted);font-size:13px}.notice{font-size:12px;color:var(--muted);line-height:1.8;margin-top:16px}
+footer{text-align:center;color:#77839a;font-size:11px;margin-top:38px}
+@media(max-width:600px){.top{margin-bottom:30px}.card{padding:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item img{height:125px}}
+</style></head>
+<body><div class="wrap">
+<header class="top"><div class="brand">LENS<span>HUNTER</span></div><div class="tag">بحث عكسي مباشر</div></header>
+<section class="hero"><div class="eyebrow">LensHunter — Find the Origin of Every Image</div><h1>ابحث عن الصور ومصادرها</h1><p>ارفع صورة للحصول على نتائج Google Lens، بما فيها الصور المطابقة والمرئية والمواقع التي تعرضها.</p></section>
+<main class="card">
+<label class="drop" id="drop" for="file"><div><div class="icon">🖼️</div><h2>اختر صورة للبحث عنها</h2><p>JPG أو PNG أو WEBP — الحد الأقصى 500 كيلوبايت</p><span class="pick">اختيار صورة</span></div></label>
+<input id="file" type="file" accept="image/jpeg,image/png,image/webp">
+<div class="preview" id="preview"><img id="photo" alt="معاينة الصورة"><div class="filename" id="filename"></div><button class="search" id="search">ابدأ البحث الآن</button></div>
+<div class="status" id="status" role="status"></div>
+<p class="notice">يتم إرسال الصورة إلى خدمة SerpApi لتنفيذ البحث عبر Google Lens. لا ترفع صورًا خاصة أو حساسة. يتطلب التشغيل إعداد مفتاح API في الخادم.</p>
+</main>
+<section class="results" id="results"></section>
+<footer>LensHunter · Find the Origin of Every Image</footer>
+</div>
+<script>
+const fileInput=document.getElementById('file'),drop=document.getElementById('drop'),preview=document.getElementById('preview'),photo=document.getElementById('photo'),filename=document.getElementById('filename'),searchBtn=document.getElementById('search'),statusBox=document.getElementById('status'),results=document.getElementById('results');
+let selected=null,objectUrl=null;
+function choose(file){if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)){statusBox.textContent='اختر صورة بصيغة JPG أو PNG أو WEBP.';return}selected=file;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(file);photo.src=objectUrl;filename.textContent=file.name+' — '+(file.size/1024).toFixed(1)+' KB';preview.style.display='block';statusBox.textContent='';results.innerHTML='';}
+fileInput.addEventListener('change',e=>choose(e.target.files[0]));
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>choose(e.dataTransfer.files[0]));
+function card(item){const a=document.createElement('a');a.className='item';a.href=item.link||item.source||'#';a.target='_blank';a.rel='noopener';const img=document.createElement('img');img.loading='lazy';img.src=item.thumbnail||item.image||'';img.alt='';img.onerror=()=>img.style.display='none';const info=document.createElement('div');info.className='info';const title=document.createElement('b');title.textContent=item.title||'نتيجة صورة';const source=document.createElement('small');source.textContent=item.source||item.displayed_link||item.link||'';info.append(title,source);a.append(img,info);return a;}
+searchBtn.addEventListener('click',async()=>{if(!selected)return;if(selected.size>500*1024){statusBox.textContent='حجم الصورة يتجاوز 500 كيلوبايت. اختر صورة أصغر.';return}searchBtn.disabled=true;statusBox.textContent='جارٍ رفع الصورة والبحث…';results.innerHTML='';
+try{const data=new FormData();data.append('image',selected);const response=await fetch('/api/search',{method:'POST',body:data});const payload=await response.json();if(!response.ok)throw new Error(payload.error||'تعذر إكمال البحث.');
+const exact=payload.exact_matches||[],visual=payload.visual_matches||[];
+results.innerHTML='';const h=document.createElement('h2');h.textContent='نتائج البحث';results.append(h);
+if(exact.length){const eh=document.createElement('h3');eh.textContent='صور مطابقة';results.append(eh);const eg=document.createElement('div');eg.className='grid';exact.forEach(x=>eg.append(card(x)));results.append(eg);}
+if(visual.length){const vh=document.createElement('h3');vh.textContent='صور ومواقع مشابهة';results.append(vh);const vg=document.createElement('div');vg.className='grid';visual.forEach(x=>vg.append(card(x)));results.append(vg);}
+if(!exact.length&&!visual.length){const p=document.createElement('p');p.className='empty';p.textContent='لم يتم العثور على نتائج لهذه الصورة.';results.append(p);}
+statusBox.textContent='اكتمل البحث.';results.scrollIntoView({behavior:'smooth'});
+}catch(err){statusBox.textContent=err.message;}finally{searchBtn.disabled=false;}});
+</script></body></html>
